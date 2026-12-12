@@ -20,6 +20,9 @@ create table if not exists public.profiles (
 alter table public.posts enable row level security;
 alter table public.profiles enable row level security;
 
+grant select, insert, update, delete on public.posts to anon, authenticated;
+grant select, insert, update on public.profiles to anon, authenticated;
+
 drop policy if exists "Public read posts" on public.posts;
 create policy "Public read posts" on public.posts for select using (true);
 drop policy if exists "Public insert posts" on public.posts;

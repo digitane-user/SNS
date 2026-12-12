@@ -1,6 +1,8 @@
 const SUPABASE_URL = "https://spbrioyxcvnxpewjpqoy.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_Ra4d4kQW-snr0g4TD3AvLw_kZdoap43";
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const supabase = window.supabase
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
 
 const form = document.getElementById("post-form");
 const textInput = document.getElementById("post-text");
@@ -35,6 +37,13 @@ let clearAvatar = false;
 let clearCover = false;
 const profilePreviewUrls = { avatar: "", cover: "" };
 
+function createId() {
+  if (window.crypto && typeof window.crypto.randomUUID === "function") {
+    return window.crypto.randomUUID();
+  }
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+}
+
 function setFormMessage(message, isError) {
   formMessage.textContent = message;
   formMessage.style.color = isError ? "#a33f42" : "#52775b";
@@ -43,6 +52,14 @@ function setFormMessage(message, isError) {
 function setStorageError(message) {
   storageError.textContent = message;
   storageError.classList.toggle("visible", Boolean(message));
+}
+
+function supabaseSetupMessage(error) {
+  const detail = String(error?.message || error || "");
+  if (error?.code === "PGRST205" || detail.includes("Could not find the table") || detail.includes("relation") && detail.includes("does not exist")) {
+    return "Supabaseのテーブルが未作成です。supabase-setup.sqlをSQL Editorで実行してください。";
+  }
+  return detail || "Supabaseへの接続に失敗しました。";
 }
 
 function profileInitial() {
@@ -416,7 +433,7 @@ form.addEventListener("submit", async (event) => {
   try {
     const imageUrl = selectedImage ? await uploadImage(selectedImage, "posts") : null;
     const post = {
-      id: crypto.randomUUID(),
+      id: createId(),
       text,
       image_url: imageUrl,
       author_name: profile.name,
@@ -433,7 +450,7 @@ form.addEventListener("submit", async (event) => {
     clearPreview();
     setFormMessage("世界中に公開しました。", false);
   } catch (error) {
-    setFormMessage(error.message || "投稿を保存できませんでした。", true);
+    setFormMessage(supabaseSetupMessage(error), true);
   } finally {
     submitButton.disabled = false;
   }
@@ -451,7 +468,7 @@ feedList.addEventListener("submit", async (event) => {
   const replyButton = replyForm.querySelector(".reply-submit");
   replyButton.disabled = true;
   const replies = [...(post.replies || []), {
-    id: crypto.randomUUID(),
+    id: createId(),
     text,
     author_name: profile.name,
     createdAt: Date.now()
@@ -490,13 +507,18 @@ feedList.addEventListener("click", async (event) => {
 });
 
 async function initialize() {
+  if (!supabase) {
+    setStorageError("Supabaseライブラリを読み込めませんでした。インターネット接続を確認してください。");
+    submitButton.disabled = true;
+    return;
+  }
   try {
     await loadProfile();
     await loadPosts();
     renderProfile();
     setStorageError("");
   } catch (error) {
-    setStorageError(error.message || "投稿を読み込めませんでした。Supabaseの設定を確認してください。");
+    setStorageError(supabaseSetupMessage(error));
     submitButton.disabled = true;
   }
 
