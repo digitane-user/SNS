@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7f3">
+  <title>mori. — みんなの小さな日常</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="mori..svg" type="image/svg+xml">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="mori. ホーム">
+        <span class="brand-mark" aria-hidden="true">m</span>mori.
+      </a>
+      <div class="topbar-actions">
+        <span class="topbar-note">みんなの小さな日常</span>
+        <button id="open-profile-editor" class="edit-profile-button" type="button">プロフィール編集</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout" id="top">
+    <aside class="side-column left-column" aria-label="プロフィールとナビゲーション">
+      <section class="card profile-card">
+        <div id="profile-cover" class="cover" aria-hidden="true"></div>
+        <div id="profile-avatar" class="avatar profile-avatar" aria-hidden="true">M</div>
+        <h2 id="profile-name" class="profile-name">マイページ</h2>
+        <p class="profile-handle">@my_mori</p>
+        <div class="profile-stats">
+          <div class="stat"><strong id="post-count">0</strong><span>投稿</span></div>
+          <div class="stat"><strong>みんな</strong><span>つながり</span></div>
+        </div>
+        <button class="profile-edit-link" type="button" data-open-profile-editor>プロフィールを編集</button>
+      </section>
+      <nav class="card nav-card" aria-label="メインメニュー">
+        <a class="nav-link active" href="#feed"><span class="nav-icon" aria-hidden="true">⌂</span>ホーム</a>
+        <a class="nav-link" href="#composer"><span class="nav-icon" aria-hidden="true">＋</span>投稿する</a>
+      </nav>
+    </aside>
+
+    <main id="feed">
+      <header class="feed-heading">
+        <p class="eyebrow">YOUR LITTLE MOMENTS</p>
+        <h1>今日のひとコマをシェア</h1>
+        <p class="feed-subtitle">写真と言葉で、何気ない毎日を残そう。</p>
+      </header>
+
+      <section class="card composer" id="composer" aria-label="新しい投稿">
+        <form id="post-form">
+          <div class="composer-top">
+            <div id="composer-avatar" class="avatar" aria-hidden="true">M</div>
+            <div class="compose-fields">
+              <label class="compose-label" for="post-text">いま、どんな気分？</label>
+              <textarea id="post-text" maxlength="280" placeholder="写真に添える言葉を書いてみよう..."></textarea>
+            </div>
+          </div>
+          <div id="image-preview" class="image-preview">
+            <img id="preview-image" alt="投稿する画像のプレビュー">
+            <button id="remove-image" class="remove-image" type="button" aria-label="画像を取り除く">×</button>
+          </div>
+          <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+          <div class="composer-bottom">
+            <div class="composer-tools">
+              <label class="upload-button" for="image-file">
+                <span aria-hidden="true">▧</span>写真を選ぶ
+                <input id="image-file" type="file" accept="image/*">
+              </label>
+              <span class="char-count"><span id="char-count">0</span>/280</span>
+            </div>
+            <button id="submit-button" class="post-button" type="submit">投稿する</button>
+          </div>
+        </form>
+      </section>
+
+      <div id="storage-error" class="storage-error" role="alert"></div>
+      <section id="feed-list" class="feed-list" aria-label="投稿一覧"></section>
+    </main>
+
+    <aside class="side-column right-column" aria-label="使い方">
+      <section class="card welcome-card">
+        <div class="welcome-icon" aria-hidden="true">🌱</div>
+        <h2>自分だけの小さなタイムライン</h2>
+        <p>お気に入りの写真とひとことを投稿して、日々の思い出を気軽に残しましょう。</p>
+      </section>
+      <p class="local-note">投稿は世界中から閲覧でき、画像とともにクラウドへ保存されます。</p>
+    </aside>
+  </div>
+
+  <dialog id="profile-dialog" class="profile-dialog" aria-labelledby="profile-dialog-title">
+    <form id="profile-form" class="profile-dialog-inner">
+      <div class="profile-dialog-header">
+        <h2 id="profile-dialog-title">プロフィールを編集</h2>
+        <button id="close-profile-editor" class="dialog-close" type="button" aria-label="閉じる">×</button>
+      </div>
+      <label class="profile-field" for="profile-name-input">
+        ユーザー名
+        <input id="profile-name-input" type="text" maxlength="30" autocomplete="name" required>
+      </label>
+      <div class="profile-field">
+        <label for="profile-handle-input">ユーザーID</label>
+        <div class="profile-id-row">
+          <span aria-hidden="true">@</span>
+          <input id="profile-handle-input" type="text" maxlength="24" autocomplete="username" required>
+        </div>
+        <p class="profile-id-help">日本語・英数字・「_」「.」「-」が使えます（24文字まで）。</p>
+      </div>
+      <div class="profile-field">
+        <label for="profile-avatar-input">アイコン画像</label>
+        <input id="profile-avatar-input" class="profile-file" type="file" accept="image/*">
+        <img id="avatar-preview" class="profile-preview" alt="アイコン画像のプレビュー">
+        <button id="remove-avatar-image" class="profile-remove-image" type="button">アイコン画像を外す</button>
+      </div>
+      <div class="profile-field">
+        <label for="profile-cover-input">ヘッダー画像</label>
+        <input id="profile-cover-input" class="profile-file" type="file" accept="image/*">
+        <img id="cover-preview" class="profile-preview" alt="ヘッダー画像のプレビュー">
+        <button id="remove-cover-image" class="profile-remove-image" type="button">ヘッダー画像を外す</button>
+      </div>
+      <p id="profile-message" class="profile-message" role="status" aria-live="polite"></p>
+      <div class="profile-dialog-actions">
+        <button id="cancel-profile-editor" class="profile-cancel" type="button">キャンセル</button>
+        <button id="save-profile" class="profile-save" type="submit">保存する</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="script.js" defer></script>
+</body>
+</html>
